@@ -1,0 +1,155 @@
+{
+  "name": "task 2",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        0
+      ],
+      "id": "65fb0029-4584-4686-944a-f3adf67c9234",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a7148e9b-7f4b-47d7-ad8b-9add20c68b11",
+              "name": "description",
+              "value": "خرید کاغذ",
+              "type": "string"
+            },
+            {
+              "id": "bafab3c2-655e-4351-8977-c36eae19072b",
+              "name": "category",
+              "value": "هزینه اداری",
+              "type": "string"
+            },
+            {
+              "id": "25df2de6-5a46-4d82-8a87-4607b4673523",
+              "name": "amount",
+              "value": 500000,
+              "type": "number"
+            },
+            {
+              "id": "4dee6852-7afe-475c-a8c3-e5e1eacf8790",
+              "name": "date",
+              "value": "1405/09/20",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        80,
+        0
+      ],
+      "id": "f6cef56b-2c4b-4d20-9744-3092f437d6bf",
+      "name": "Expense data"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map(item => {\n  const amount = Number(item.json.amount);\n\n  return {\n    json: {\n      ...item.json,\n      totalExpense: amount,\n      report: `گزارش هزینه:\nشرح: ${item.json.description}\nدسته‌بندی: ${item.json.category}\nمبلغ: ${amount.toLocaleString()} تومان\nتاریخ: ${item.json.date}`\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        0
+      ],
+      "id": "60f5aa2e-2c6b-414d-b06a-ac0b3c9f8dc5",
+      "name": "Process Expense"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst total = items.reduce((sum, item) => {\n  return sum + Number(item.json.amount || 0);\n}, 0);\n\nreturn [\n  {\n    json: {\n      totalExpenses: total,\n      totalExpensesFormatted: `${total.toLocaleString()} تومان`\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "7f669b4f-61c6-4628-a5d7-e50fed1dc241",
+      "name": "Calculate total"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nreturn [\n  {\n    json: {\n      reportTitle: \"Daily Expense Report\",\n      totalExpenses: data.totalExpensesFormatted,\n      status: \"Report generated successfully\"\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "88af4581-3182-4574-81e1-b182f467b74c",
+      "name": "generate report"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Expense data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expense data": {
+      "main": [
+        [
+          {
+            "node": "Process Expense",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Expense": {
+      "main": [
+        [
+          {
+            "node": "Calculate total",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate total": {
+      "main": [
+        [
+          {
+            "node": "generate report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "86747929-f52a-479e-bdb4-130bf9d01b2b",
+  "meta": {
+    "instanceId": "5a00d4f9e1d0b52669c9b322f5d8038938d749afa8599c8c0901c9965e897a5c"
+  },
+  "nodeGroups": [],
+  "id": "dZutXiKlRpjs13pf",
+  "tags": []
+}
